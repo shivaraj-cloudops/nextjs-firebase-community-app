@@ -27,14 +27,21 @@ Shows how a web frontend can be built and placed in a container before adding en
 
 ## Getting started
 
-Inspect dependencies and Firebase setup first. Use a compatible Node.js runtime and configure only your own test Firebase project.
+Inspect dependencies and Firebase setup first. Use a compatible Node.js runtime and configure only your own test Firebase project. Copy the environment template to a local configuration file and fill it with the client configuration for your own Firebase project. These values are public client identifiers, not server secrets. Review Firebase rules and authentication before testing.
 
 ```bash
+cp .env.example .env.local
+# Edit .env.local with your test-project configuration.
 npm ci
 npm run dev
 ```
 
-The development server uses port 3000. The Dockerfile also exposes port 3000; it uses an old Node image and development startup, so modernize it before deploying.
+The development server uses port 3000. The Dockerfile also exposes port 3000; it uses a lockfile-based install with a Node 22 base and starts the development server. Compatibility with legacy Next.js dependencies has not been runtime-tested. For local Docker testing, supply your environment file at runtime, not inside the image:
+
+```bash
+docker build -t discussion-app:local .
+docker run --rm -p 127.0.0.1:3000:3000 --env-file .env.local discussion-app:local
+```
 
 Kubernetes deployment, service and ingress manifests are not present in this checkout. Create and validate your own manifests rather than following older commands referring to missing files.
 
